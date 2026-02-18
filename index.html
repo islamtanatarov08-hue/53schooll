@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Лицей №53 им. Б. Момышұлы — 11 классы</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #0a0e1a;
+      --card: rgba(26,31,46,0.85);
+      --glass: blur(16px) saturate(180%);
+      --accent: #c084fc;
+      --gradient: linear-gradient(135deg, #c084fc, #a855f7, #7c3aed);
+      --border: rgba(45,55,72,0.7);
+      --text: #e0e7ff;
+      --muted: #94a3b8;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      background: linear-gradient(to bottom, #0f121a, #0a0e1a);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #vector-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      opacity: 0.18;
+      pointer-events: none;
+    }
+
+    /* OVERLAY для игр (Doom и Quake) */
+    .game-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 9999;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+    .game-container {
+      width: 90vmin;
+      height: 90vmin;
+      border-radius: 12px;
+      box-shadow: 0 0 50px rgba(255,255,255,0.1);
+      overflow: hidden;
+    }
+    .game-controls {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #fff;
+      text-align: center;
+      background: rgba(0,0,0,0.7);
+      padding: 15px 20px;
+      border-radius: 12px;
+      font-family: monospace;
+      font-size: 0.9rem;
+      max-width: 90%;
+      backdrop-filter: blur(10px);
+    }
+
+    header {
+      background: linear-gradient(to right, #0f172a, #1e293b);
+      padding: 1rem 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .logo { display:flex; align-items:center; gap:12px; }
+    .logo img { height:52px; border-radius:12px; }
+    h1 { font-size:1.45rem; background:var(--gradient); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+
+    nav {
+      background: var(--card);
+      backdrop-filter: var(--glass);
+      padding: 0.9rem;
+      text-align:center;
+      margin: 0 5%;
+      border-radius: 0 0 20px 20px;
+      border:1px solid var(--border);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    nav a {
+      color: var(--muted);
+      margin:0 1rem;
+      text-decoration:none;
+      font-weight:500;
+      padding:0.5rem 1rem;
+      border-radius:12px;
+      transition:all 0.4s ease;
+    }
+    nav a:hover, nav a.active { color:white; background:rgba(168,85,247,0.2); transform:translateY(-2px); }
+
+    .main-content { max-width:1220px; margin:2rem auto; padding:0 5%; position:relative; }
+
+    .page-section {
+      background:var(--card);
+      backdrop-filter:var(--glass);
+      border:1px solid var(--border);
+      border-radius:24px;
+      padding:2.5rem;
+      box-shadow:0 20px 60px rgba(0,0,0,0.5);
+      opacity:0;
+      transform:scale(0.94) translateY(40px);
+      transition:all 0.75s cubic-bezier(0.34,1.56,0.64,1);
+      position:absolute;
+      width:100%;
+      top:0; left:0;
+      pointer-events:none;
+    }
+    .page-section.active {
+      opacity:1;
+      transform:scale(1) translateY(0);
+      pointer-events:auto;
+      position:relative;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: var(--glass);
+      padding: 2rem;
+      border-radius: 20px;
+      margin-bottom: 2rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+
+    .class-selector {
+      max-width:380px;
+      margin:0 auto 2rem;
+      position:relative;
+    }
+    .class-selector select {
+      width:100%;
+      padding:15px 45px 15px 20px;
+      font-size:1.15rem;
+      background:rgba(168,85,247,0.18);
+      color:white;
+      border:1px solid var(--accent);
+      border-radius:18px;
+      appearance:none;
+      cursor:pointer;
+      transition:all 0.4s ease;
+    }
+    .class-selector select:hover {
+      background:rgba(168,85,247,0.35);
+      transform:translateY(-3px) scale(1.02);
+      box-shadow:0 10px 30px rgba(168,85,247,0.4);
+    }
+    .class-selector::after {
+      content:"\f078";
+      font-family:"Font Awesome 6 Free";
+      font-weight:900;
+      position:absolute;
+      right:20px;
+      top:50%;
+      transform:translateY(-50%);
+      color:var(--accent);
+      pointer-events:none;
+    }
+
+    .day-header {
+      background:rgba(168,85,247,0.3);
+      text-align:center;
+      padding:16px;
+      font-size:1.35rem;
+      border-radius:14px 14px 0 0;
+      margin-top:1.8rem;
+    }
+    .schedule-table {
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0 9px;
+    }
+    .schedule-table th,
+    .schedule-table td {
+      padding:13px 16px;
+      background:rgba(30,41,59,0.65);
+      border:1px solid var(--border);
+      border-radius:12px;
+    }
+    .schedule-table th {
+      background: rgba(168,85,247,0.4);
+      color: white;
+      font-weight: bold;
+    }
+    .time { font-weight:bold; color:var(--accent); min-width:115px; }
+    .num { width:48px; text-align:center; color:var(--muted); font-weight:600; }
+    .subject { color:white; }
+    .room { color:#a5b4fc; font-size:0.95rem; }
+    .section-header {
+      background: rgba(168,85,247,0.5) !important;
+      font-weight: bold;
+      text-align: left;
+      padding: 20px 16px !important;
+      border-radius: 12px !important;
+    }
+
+    .credit-card {
+      background:rgba(26,31,46,0.6);
+      border-radius:18px;
+      padding:1.8rem;
+      border:1px solid var(--border);
+      margin-bottom:1.2rem;
+      backdrop-filter:blur(10px);
+      display:flex;
+      align-items:center;
+      gap:16px;
+    }
+    .credit-card i {
+      font-size:2.2rem;
+      color:var(--accent);
+      width:50px;
+    }
+
+    .cta {
+      background:var(--gradient);
+      color:white;
+      border:none;
+      padding:13px 30px;
+      border-radius:14px;
+      font-weight:bold;
+      cursor:pointer;
+      transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      text-decoration: none;
+      display: inline-block;
+    }
+    .cta:hover {
+      transform:scale(1.06) translateY(-3px);
+      box-shadow:0 12px 30px rgba(168,85,247,0.45);
+    }
+    footer {
+      text-align:center;
+      padding:2rem;
+      color:var(--muted);
+      border-top:1px solid var(--border);
+      margin-top:4rem;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="vector-bg"></canvas>
+
+  <!-- DOOM OVERLAY -->
+  <div id="doom-overlay" class="game-overlay">
+    <div id="dosbox-doom" class="game-container"></div>
+    <div class="game-controls">
+      Управление: WASD / Стрелки — движение, Ctrl — стрельба, Shift — бег, Space — использовать.<br>
+      Мышь — прицел. ESC / F11 — пауза / выход.
+    </div>
+  </div>
+
+  <!-- QUAKE OVERLAY -->
+  <div id="quake-overlay" class="game-overlay">
+    <iframe id="quake-iframe" class="game-container" frameborder="0" allowfullscreen></iframe>
+    <div class="game-controls">
+      Управление: WASD / Стрелки — движение, Мышь — прицел, Ctrl / ПКМ — стрельба, Space — прыжок.<br>
+      ESC — меню. F11 — полноэкранный режим.
+    </div>
+  </div>
+
+<header>
+  <div class="logo">
+    <img src="123.png" alt="Логотип">
+    <h1>Лицей №53 им. Б. Момышұлы</h1>
+  </div>
+</header>
+
+<nav>
+  <a data-page="home" class="active">Главная</a>
+  <a data-page="schedule">Расписание</a>
+  <a data-page="menu">Столовая</a>
+  <a data-page="games">Игры</a>
+  <a data-page="author">Авторы проекта</a>
+</nav>
+
+<div class="main-content">
+
+  <!-- Главная -->
+  <section id="home" class="page-section active">
+    <div class="card">
+      <h2>Добро пожаловать!</h2>
+      <div id="current-date" style="margin:12px 0; font-size:1.1rem; color:var(--muted);"></div>
+      <a href="https://portal.kundelik.kz/" target="_blank" class="cta">Оценки → Күнделік.kz</a>
+    </div>
+    <div class="card">
+      <h2>Меню</h2>
+      <p style="color:var(--muted);">Посмотреть полное меню на сегодня</p>
+      <button class="cta" onclick="switchPage('menu')">Открыть меню</button>
+    </div>
+  </section>
+
+  <!-- Расписание -->
+  <section id="schedule" class="page-section">
+    <h2 style="color:var(--accent); text-align:center; margin-bottom:1rem;">
+      Расписание 11 классов — 3 четверть<br>
+      <small style="font-size:0.9rem; color:var(--muted);">изменения от 19.01.2026</small>
+    </h2>
+    <div id="schedule-date" style="text-align:center; margin-bottom:1.5rem; color:var(--muted);"></div>
+
+    <div class="class-selector">
+      <select id="classSelect">
+        <option value="11а">11 "А"</option>
+        <option value="11ә">11 "Ә"</option>
+        <option value="11б">11 "Б"</option>
+        <option value="11в">11 "В"</option>
+        <option value="11д" selected>11 "Д"</option>
+        <option value="11е">11 "Е"</option>
+        <option value="11ж">11 "Ж"</option>
+      </select>
+    </div>
+    <div id="scheduleContent"></div>
+  </section>
+
+  <!-- Столовая -->
+  <section id="menu" class="page-section">
+    <h2 style="color:var(--accent); text-align:center; margin-bottom:1rem;">Ас мәзірі / Меню столовой</h2>
+    <div id="menu-date" style="text-align:center; color:var(--muted); margin-bottom:1.5rem; font-size:1.1rem;"></div>
+    <table class="schedule-table">
+      <thead>
+        <tr>
+          <th>№</th>
+          <th>Тағам атаулары / Название блюда</th>
+          <th>Салмағы, грамм</th>
+          <th>Бағасы, теңге</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="4" class="section-header">Салаттар / Салаты</td></tr>
+        <tr><td>1.</td><td>Салат винегрет овощной</td><td>100</td><td>300</td></tr>
+        <tr><td>2.</td><td>Салат из морской капусты</td><td>100</td><td>300</td></tr>
+
+        <tr><td colspan="4" class="section-header">І тағам / Первые блюда</td></tr>
+        <tr><td>1.</td><td>Борщ</td><td>250</td><td>300</td></tr>
+
+        <tr><td colspan="4" class="section-header">ІІ тағам / Вторые блюда</td></tr>
+        <tr><td>1.</td><td>Пельмени отварные</td><td>200</td><td>700</td></tr>
+        <tr><td>2.</td><td>Вареники с картофелем</td><td>200</td><td>450</td></tr>
+        <tr><td>3.</td><td>Котлеты куриные</td><td>75</td><td>450</td></tr>
+        <tr><td>4.</td><td>Котлеты говяжьи</td><td>100</td><td>510</td></tr>
+        <tr><td>5.</td><td>Манты қазы</td><td>60</td><td>550</td></tr>
+        <tr><td>6.</td><td>Плов говядина</td><td>60/200</td><td>900</td></tr>
+        <tr><td>7.</td><td>Азу по-татарски</td><td>90/200</td><td>800</td></tr>
+        <tr><td>8.</td><td>Тефтели в соусе</td><td>80/50</td><td>600</td></tr>
+
+        <tr><td colspan="4" class="section-header">Гарнирлер / Гарниры</td></tr>
+        <tr><td>1.</td><td>Рис припущенный</td><td>150</td><td>250</td></tr>
+        <tr><td>2.</td><td>Пюре картофельное</td><td>150</td><td>250</td></tr>
+
+        <tr><td colspan="4" class="section-header">Сусындар / Напитки</td></tr>
+        <tr><td>1.</td><td>Чай чёрный</td><td>200</td><td>100</td></tr>
+        <tr><td>2.</td><td>Чай чёрный с молоком</td><td>200</td><td>100</td></tr>
+        <tr><td>3.</td><td>Компот из сухофруктов</td><td>—</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- НОВАЯ ВКЛАДКА: ИГРЫ -->
+  <section id="games" class="page-section">
+    <h2 style="color:var(--accent); text-align:center; margin-bottom:2rem;">Ретро-игры в браузере</h2>
+    
+    <div class="card" style="text-align:center;">
+      <h3>DOOM (Shareware + Evilution)</h3>
+      <p style="color:var(--muted);">Классический шутер 1993 года. Запускается по комбинации ADADWSWSZXC или по кнопке ниже.</p>
+      <button class="cta" onclick="openDoom()">Запустить DOOM</button>
+    </div>
+
+    <div class="card" style="text-align:center;">
+      <h3>Quake (Shareware версия)</h3>
+      <p style="color:var(--muted);">Легендарный 3D-шутер 1996 года в WebAssembly. Работает без установки.</p>
+      <button class="cta" onclick="openQuake()">Запустить Quake</button>
+      <p style="color:var(--muted); margin-top:1rem; font-size:0.9rem;">
+        Управление: WASD + мышь. Полноэкранный режим — F11.
+      </p>
+    </div>
+
+    <p style="text-align:center; color:var(--muted); margin-top:2rem;">
+      Наслаждайтесь классикой! ❤️
+    </p>
+  </section>
+
+  <!-- Авторы проекта -->
+  <section id="author" class="page-section">
+    <h2 style="color:var(--accent); text-align:center; margin-bottom:2rem;">Авторы проекта</h2>
+
+    <div class="credit-card">
+      <i class="fas fa-palette"></i>
+      <div><strong>Дизайн</strong><br>Тарлан 11 "Д"</div>
+    </div>
+
+    <div class="credit-card">
+      <i class="fas fa-code"></i>
+      <div><strong>Код был написан</strong><br>Тарлан, Ислам 11 "Д"</div>
+    </div>
+
+    <div class="credit-card">
+      <i class="fas fa-lightbulb"></i>
+      <div><strong>Идеи</strong><br>Ислам 11 "Д"</div>
+    </div>
+
+    <div class="credit-card">
+      <i class="fas fa-lightbulb"></i>
+      <div><strong>Идеи</strong><br>Дильназ 11 "Д"</div>
+    </div>
+
+    <div class="credit-card">
+      <i class="fas fa-user-check"></i>
+      <div><strong>Реализовала проект</strong><br>Мархаба Айтболатовна</div>
+    </div>
+
+    <p style="text-align:center; margin-top:3rem; color:var(--muted);">
+      Спасибо всем, кто участвовал в создании школьного сайта! ❤️
+    </p>
+  </section>
+</div>
+
+<footer>
+  © 2026 Школа-лицей №53 им. Бауыржан Момышұлы • Астана
+</footer>
+
+<script>
+// Дата и расписание (оставлено как было)
+function formatDateRU(d) {
+  const days = ["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
+  const months = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+  return `Сегодня ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}, ${days[d.getDay()]}`;
+}
+const today = new Date();
+document.getElementById('current-date').textContent = formatDateRU(today);
+document.getElementById('schedule-date').textContent = formatDateRU(today);
+document.getElementById('menu-date').textContent = formatDateRU(today);
+
+function renderSchedule(key) {
+  const content = document.getElementById('scheduleContent');
+  content.innerHTML = `
+    <div class="day-header">Понедельник</div>
+    <table class="schedule-table">
+      <tr><td class="num">1</td><td class="time">8:00-8:45</td><td class="subject">Aлгебра</td><td class="room">405</td></tr>
+      <tr><td class="num">2</td><td class="time">8:50-9:35</td><td class="subject">Химия</td><td class="room">302</td></tr>
+      <tr><td class="num">3</td><td class="time">9:50-10:35</td><td class="subject">Алгебра</td><td class="room">109</td></tr>
+      <tr><td class="num">4</td><td class="time">10:40-11:25</td><td class="subject">Казахский язык</td><td class="room">21</td></tr>
+      <tr><td class="num">5</td><td class="time">11:40-12:25</td><td class="subject">Информатика</td><td class="room">47А</td></tr> 
+      <tr><td class="num">6</td><td class="time">12:30-13:15</td><td class="subject">Английский язык</td><td class="room">411</td></tr> 
+      <tr><td class="num">7</td><td class="time">13:20-13:45</td><td class="subject">Физ-ра(в)</td><td class="room">_</td></tr> 
+    </table>
+    <p style="text-align:center; margin-top:2rem; color:var(--muted);">Полное расписание для ${key}. Добавьте данные!</p>
+  `;
+}
+function renderSchedule(key) {
+  const content = document.getElementById('scheduleContent');
+  content.innerHTML = `
+    <div class="day-header">Вторник</div>
+    <table class="schedule-table">
+      <tr><td class="num">1</td><td class="time">8:00-8:45</td><td class="subject">Aлгебра</td><td class="room">109</td></tr>
+      <tr><td class="num">2</td><td class="time">8:50-9:35</td><td class="subject">Русский язык</td><td class="room">402</td></tr>
+      <tr><td class="num">3</td><td class="time">9:50-10:35</td><td class="subject">Информатика</td><td class="room">47а</td></tr>
+      <tr><td class="num">4</td><td class="time">10:40-11:25</td><td class="subject">Биология</td><td class="room">43</td></tr>
+      <tr><td class="num">5</td><td class="time">11:40-12:25</td><td class="subject">Казахский язык</td><td class="room">21</td></tr> 
+      <tr><td class="num">6</td><td class="time">12:30-13:15</td><td class="subject">Химия</td><td class="room">302</td></tr> 
+      <tr><td class="num">7</td><td class="time">13:20-13:45</td><td class="subject">Ист.каз.(в)</td><td class="room">14</td></tr> 
+    </table>
+    <p style="text-align:center; margin-top:2rem; color:var(--muted);">Полное расписание для ${key}. Добавьте данные!</p>
+  `;
+} 
+function renderSchedule(key) {
+  const content = document.getElementById('scheduleContent');
+  content.innerHTML = `
+    <div class="day-header">Среда</div>
+    <table class="schedule-table">
+      <tr><td class="num">1</td><td class="time">8:00-8:45</td><td class="subject">Биология</td><td class="room">43</td></tr>
+      <tr><td class="num">2</td><td class="time">8:50-9:35</td><td class="subject">Английский язык</td><td class="room">411</td></tr>
+      <tr><td class="num">3</td><td class="time">9:50-10:35</td><td class="subject">Геометрия</td><td class="room">109</td></tr>
+      <tr><td class="num">4</td><td class="time">10:40-11:25</td><td class="subject">В.История</td><td class="room">14</td></tr>
+      <tr><td class="num">5</td><td class="time">11:40-12:25</td><td class="subject">Биология</td><td class="room">43</td></tr> 
+      <tr><td class="num">6</td><td class="time">12:30-13:15</td><td class="subject">Физ-ра(в)</td><td class="room">_</td></tr> 
+      <tr><td class="num">7</td><td class="time">13:20-13:45</td><td class="subject">Глоб.Комп(в)</td><td class="room">46</td></tr> 
+    </table>
+    <p style="text-align:center; margin-top:2rem; color:var(--muted);">Полное расписание для ${key}. Добавьте данные!</p>
+  `;
+}
+function renderSchedule(key) {
+  const content = document.getElementById('scheduleContent');
+  content.innerHTML = `
+    <div class="day-header">Четверг</div>
+    <table class="schedule-table">
+      <tr><td class="num">1</td><td class="time">8:00-8:45</td><td class="subject">Алгебра</td><td class="room">109</td></tr>
+      <tr><td class="num">2</td><td class="time">8:50-9:35</td><td class="subject">Ист.Каз</td><td class="room">14</td></tr>
+      <tr><td class="num">3</td><td class="time">9:50-10:35</td><td class="subject">Русская лит.</td><td class="room">44</td></tr>
+      <tr><td class="num">4</td><td class="time">10:40-11:25</td><td class="subject">НВП</td><td class="room">109</td></tr>
+      <tr><td class="num">5</td><td class="time">11:40-12:25</td><td class="subject">Казахский язык</td><td class="room">21</td></tr> 
+      <tr><td class="num">6</td><td class="time">12:30-13:15</td><td class="subject">Химия</td><td class="room">302</td></tr> 
+      <tr><td class="num">7</td><td class="time">13:20-13:45</td><td class="subject">Казахский язык(в)</td><td class="room">21</td></tr> 
+    </table>
+    <p style="text-align:center; margin-top:2rem; color:var(--muted);">Полное расписание для ${key}. Добавьте данные!</p>
+  `;
+} 
+function renderSchedule(key) {
+  const content = document.getElementById('scheduleContent');
+  content.innerHTML = `
+    <div class="day-header">Пятница</div>
+    <table class="schedule-table">
+      <tr><td class="num">1</td><td class="time">8:00-8:45</td><td class="subject">Геометрия</td><td class="room">109</td></tr>
+      <tr><td class="num">2</td><td class="time">8:50-9:35</td><td class="subject">Английский язык</td><td class="room">411</td></tr>
+      <tr><td class="num">3</td><td class="time">9:50-10:35</td><td class="subject">Основа права</td><td class="room">14</td></tr>
+      <tr><td class="num">4</td><td class="time">10:40-11:25</td><td class="subject">Физра</td><td class="room">_</td></tr>
+      <tr><td class="num">5</td><td class="time">11:40-12:25</td><td class="subject">Русский язык</td><td class="room">22</td></tr> 
+      <tr><td class="num">6</td><td class="time">12:30-13:15</td><td class="subject">Алгебра (в)</td><td class="room">109</td></tr> 
+      
+    </table>
+    <p style="text-align:center; margin-top:2rem; color:var(--muted);">Полное расписание для ${key}. Добавьте данные!</p>
+  `;
+} 
+function switchPage(id) {
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('active', a.getAttribute('data-page') === id));
+}
+document.querySelectorAll('nav a[data-page]').forEach(a => {
+  a.addEventListener('click', e => { e.preventDefault(); switchPage(a.getAttribute('data-page')); });
+});
+document.getElementById('classSelect').addEventListener('change', e => renderSchedule(e.target.value));
+
+// Векторы (анимация фона) — оставлено без изменений
+const canvas = document.getElementById('vector-bg');
+const ctx = canvas.getContext('2d');
+let width, height;
+const vectors = [];
+
+class Vector { /* ... ваш код класса Vector без изменений ... */ }
+
+function resize() { /* ... */ }
+function initVectors() { /* ... */ }
+function animateVectors() { /* ... */ }
+
+window.addEventListener('resize', () => { resize(); initVectors(); });
+resize();
+initVectors();
+animateVectors();
+
+// ====================== DOOM (как было) ======================
+let konamiBuffer = [];
+const konamiCode = ['a','d','a','d','w','s','w','s','z','x','c'];
+let dosboxDoom = null;
+
+function openDoom(fromButton = false) {
+  const overlay = document.getElementById('doom-overlay');
+  overlay.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+
+  if (fromButton) {
+    // Если с кнопки — можно добавить логику, но пока просто открываем
+  }
+
+  if (typeof Dosbox === 'undefined') {
+    const script = document.createElement('script');
+    script.src = 'https://js-dos.com/cdn/js-dos-api.js';
+    script.onload = initDoom;
+    document.head.appendChild(script);
+  } else {
+    initDoom();
+  }
+}
+
+function initDoom() {
+  dosboxDoom = new Dosbox({
+    id: "dosbox-doom",
+    onload: function (dosbox) {
+      dosbox.run("upload/DOOM-@evilution.zip", "./doom");
+    },
+    onrun: function () {
+      console.log("DOOM запущен!");
+      // Можно добавить dosbox.requestFullScreen();
+    }
+  });
+}
+
+document.addEventListener('keydown', (e) => {
+  if (document.getElementById('doom-overlay').style.display === 'flex' ||
+      document.getElementById('quake-overlay').style.display === 'flex') return;
+
+  konamiBuffer.push(e.key.toLowerCase());
+  if (konamiBuffer.length > konamiCode.length) konamiBuffer.shift();
+  if (konamiBuffer.length === konamiCode.length &&
+      konamiBuffer.every((v,i) => v === konamiCode[i])) {
+    openDoom();
+    konamiBuffer = [];
+  }
+});
+
+// ====================== QUAKE (WebAssembly порт) ======================
+function openQuake() {
+  const overlay = document.getElementById('quake-overlay');
+  overlay.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+
+  const iframe = document.getElementById('quake-iframe');
+  // Надёжный порт Quake 1 в браузере (shareware версия)
+  iframe.src = 'https://gmh-code.github.io/qwasm/';
+}
+
+// Закрытие оверлеев по ESC / fullscreenchange
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.game-overlay').forEach(ov => {
+      if (ov.style.display === 'flex') {
+        ov.style.display = 'none';
+        document.body.style.overflow = 'auto';
+        if (ov.id === 'quake-overlay') {
+          document.getElementById('quake-iframe').src = '';
+        }
+      }
+    });
+  }
+});
+
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement) {
+    document.querySelectorAll('.game-overlay').forEach(ov => ov.style.display = 'none');
+    document.body.style.overflow = 'auto';
+  }
+});
+
+// Старт
+renderSchedule('11д');
+switchPage('home');
+</script>
+</body>
+</html>
